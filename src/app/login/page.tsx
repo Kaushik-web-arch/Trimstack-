@@ -1,0 +1,7 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+export default function Login() {
+ const r=useRouter(), [email,setEmail]=useState("aarav@technova.com"), [password,setPassword]=useState("demo123");
+ return <div className="grid min-h-screen place-items-center bg-slate-50 p-4"><form onSubmit={e=>{e.preventDefault();r.push("/dashboard")}} className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"><div className="mb-7 flex items-center gap-2 font-bold"><span className="grid h-9 w-9 place-items-center rounded-lg bg-blue-600 text-white">T</span>Trimstack</div><h1 className="text-2xl font-bold">Welcome back</h1><p className="mt-1 text-sm text-slate-500">Sign in to TechNova Solutions</p><label className="mt-6 block text-sm font-semibold">Work email<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 h-11 w-full rounded-lg border border-slate-300 px-3"/></label><label className="mt-4 block text-sm font-semibold">Password<input required type="password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 h-11 w-full rounded-lg border border-slate-300 px-3"/></label><button className="mt-6 h-11 w-full rounded-lg bg-blue-600 font-semibold text-white">Sign in</button><p className="mt-4 text-center text-sm text-slate-500">Demo account is prefilled. <a className="font-semibold text-blue-600" href="/register">Create account</a></p></form></div>
+}
