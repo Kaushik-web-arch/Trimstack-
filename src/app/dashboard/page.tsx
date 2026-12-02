@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, CalendarClock, Upload, IndianRupee, Package, Sparkles, CircleDollarSign } from "lucide-react";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { categorySpend, monthlySpend, recommendations, subscriptions } from "@/lib/data";
 
 const formatINR = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -22,7 +22,7 @@ export default function DashboardPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-7">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div><h1 className="text-2xl font-bold tracking-tight">Good morning, Aarav</h1><p className="mt-1 text-sm text-slate-500">Here's your company's subscription spending overview.</p></div>
+        <div><h1 className="text-2xl font-bold tracking-tight">Good morning, Aarav</h1><p className="mt-1 text-sm text-slate-500">Here&apos;s your company&apos;s subscription spending overview.</p></div>
         <Link href="/documents" className="flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm sm:ml-auto"><Upload size={17}/>Upload Invoice</Link>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">

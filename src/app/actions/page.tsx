@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ActionEntry, getCreatedActions, saveCreatedAction } from "@/lib/actions";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { ActionEntry, getCreatedActionsSnapshot, getServerActionsSnapshot, saveCreatedAction, subscribeCreatedActions } from "@/lib/actions";
 
 const initialRows: ActionEntry[] = [
   { id: "demo-figma", title: "Reduce Figma licenses", vendor: "Figma", type: "License reduction", savings: 7500, status: "In Progress", due: "28 Nov" },
@@ -18,20 +18,13 @@ const initialHistory = [
 const inputClass = "mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm";
 
 export default function Actions() {
-  const [rows, setRows] = useState(initialRows);
+  const [demoRows, setDemoRows] = useState(initialRows);
+  const saved = useSyncExternalStore(subscribeCreatedActions, getCreatedActionsSnapshot, getServerActionsSnapshot);
+  const rows = useMemo(() => [...demoRows, ...saved.actions.filter(action => !demoRows.some(row => row.id === action.id))], [demoRows, saved]);
   const [history, setHistory] = useState(initialHistory);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [draft, setDraft] = useState({ title: "", vendor: "", type: "Review", savings: "", due: "" });
-
-  useEffect(() => {
-    try {
-      const saved = getCreatedActions();
-      setRows(current => [...current, ...saved.filter(action => !current.some(row => row.id === action.id))]);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not load saved actions.");
-    }
-  }, []);
 
   function createAction(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,7 +40,6 @@ export default function Actions() {
 
     try {
       saveCreatedAction(action);
-      setRows(current => [...current, action]);
       setDraft({ title: "", vendor: "", type: "Review", savings: "", due: "" });
       setError("");
       setOpen(false);
@@ -58,16 +50,19 @@ export default function Actions() {
 
   function updateStatus(action: ActionEntry, status: string) {
     const updated = { ...action, status };
-    setRows(current => current.map(row => row.id === action.id ? updated : row));
-    setHistory(current => [{ action: action.title, status, date: new Date().toLocaleString("en-IN") }, ...current]);
-
-    if (!action.id.startsWith("demo-")) {
+    if (demoRows.some(row => row.id === action.id)) {
+      setDemoRows(current => current.map(row => row.id === action.id ? updated : row));
+    } else {
       try {
         saveCreatedAction(updated);
       } catch (caught) {
         setError(caught instanceof Error ? caught.message : "Could not save the action status.");
+        return;
       }
     }
+
+    setError("");
+    setHistory(current => [{ action: action.title, status, date: new Date().toLocaleString("en-IN") }, ...current]);
   }
 
   return (
@@ -80,7 +75,7 @@ export default function Actions() {
         <button onClick={() => { setError(""); setOpen(true); }} className="ml-auto h-10 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white">Create Action</button>
       </div>
 
-      {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {(error || saved.error) && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error || saved.error}</p>}
 
       <div className="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-white">
         <table className="w-full text-sm">
