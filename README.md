@@ -1,44 +1,41 @@
-# Trimstack
+# TrimStack
 
-Trimstack helps a team review its software subscriptions before the next renewal. It brings costs, licensed seats and renewal dates into one workspace, then uses Gemini to suggest where overlapping tools or plans deserve a closer look.
+TrimStack is a software subscription review dashboard. It helps a team answer three questions before renewals: what are we paying for, where might tools or seats overlap, and what should we follow up on? The repository contains a interactive prototype with bundled sample data, not a live spend-management system.
 
-## Walk through a spend review
+**Stack:** Next.js App Router, React, TypeScript, Tailwind CSS, Recharts and Zod. Gemini analysis is optional.
 
-1. **Open the dashboard** using the prefilled demo sign-in. Explore the sample company's spending by category and review its upcoming renewals.
-2. **Review the inventory.** The Subscriptions, Licenses and Duplicates views show which products the company pays for and where two tools may serve similar needs.
-3. **Refresh AI Insights.** The Next.js server sends the bundled subscription inventory to Gemini. It validates the returned recommendations before displaying a rationale, estimated monthly savings, priority and confidence for each suggestion.
-4. **Act on a recommendation.** Generate a vendor email draft to review and copy, or select **Create Action** and open the Actions page to follow up. The Savings Ledger demo illustrates how a team can record the outcome separately from an AI estimate.
+## Try the demo
+
+1. Sign in with the prefilled demo details. Start in **Dashboard** to review spend, then open **Renewals** for upcoming dates.
+2. Compare **Subscriptions**, **Licenses** and **Duplicates** for recurring costs, sample seat usage and potential tool overlap.
+3. Open **AI Insights** to review the example recommendations. Generate a vendor email draft or create an action, then find it on the **Actions** page. The **Savings Ledger** shows how recorded savings differ from estimates.
+
+This walkthrough uses sample data and does not require an API key or database. Email drafts aren't sent by the demo, and document extraction and integrations are simulated.
 
 ## Run locally
 
-Use Node.js 24.11 or later in the 24.x line and npm. From the folder containing `package.json`, run these commands in PowerShell:
+Use Node.js 24.11 or later in the 24.x line and npm. In the cloned repository, from the directory containing `package.json`:
 
-```powershell
-npm.cmd ci
-npm.cmd run dev -- --hostname 127.0.0.1
+```bash
+npm ci
+npm run dev -- --hostname 127.0.0.1
 ```
 
-Open [the local app](http://127.0.0.1:3000). The sample dashboard and example recommendations work immediately.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). On Windows, use `npm.cmd` in PowerShell if script execution blocks the `npm` shim.
 
-### Enable live Gemini analysis
+### Optional: refresh the analysis with Gemini
 
-Copy `.env.example` to `.env.local` beside `package.json`. Enter your own key and a model your Gemini project can access:
+Copy [`.env.example`](.env.example) to `.env.local` and set `GEMINI_API_KEY` to your own key. The server defaults to `gemini-2.5-flash`; set `GEMINI_MODEL` to override it with a model available to your project. Restart the server and choose **AI Insights → Refresh analysis**.
 
-```dotenv
-GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-3.5-flash
-```
+The refresh sends the bundled subscription inventory to Gemini from the server. It validates the input and returned recommendations before displaying them. A valid response can contain no recommendations. Without the key, you can still use the demo, but refresh returns a configuration message.
 
-Restart the server and select **AI Insights → Refresh analysis**. The key stays on the server. A successful refresh may return an empty list when Gemini finds no supported opportunities.
-
-## Implementation and data
+## How it works
 
 | Area | Implementation |
 | --- | --- |
-| Interface | Next.js App Router, React, TypeScript, Tailwind CSS and Recharts |
-| Demo inventory | Sample subscriptions and dashboard series in `src/lib/data.ts`. Subscription edits use page state. AI refresh uses the bundled inventory. |
-| Analysis | `src/app/api/ai/analyze/route.ts` validates incoming records and Gemini output with Zod. The request has a 60-second timeout. |
-| Follow-up | Created actions persist in the current browser's local storage. Email sending and document extraction are simulated. |
-| Database design | `prisma/schema.prisma` describes a PostgreSQL data model for future integration. The demo runs without a database and uses demo sign-in screens. |
+| Spend and renewal views | App Router pages read the [bundled inventory](src/lib/data.ts). Edits on the Subscriptions page stay in page state and don't replace the inventory sent by AI Insights. |
+| Server-side analysis | The [analysis endpoint](src/app/api/ai/analyze/route.ts) validates request and response shapes and limits the provider request to 60 seconds. |
+| Follow-up | [Actions](src/lib/actions.ts) use browser-local storage. [Vendor email drafts](src/lib/email.ts) use renewal dates and notice periods, but the app does not send them. |
+| Data model | The [Prisma schema](prisma/schema.prisma) sketches a PostgreSQL design. The current demo does not connect to it or implement production authentication. |
 
-For a production build, run `npm run build` followed by `npm start`.
+For consistency checks, use `npm run lint` and `npm run build`. After a successful build, use `npm start`.
