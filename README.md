@@ -1,6 +1,8 @@
 # TrimStack
 
-TrimStack is a software subscription review dashboard. It helps a team answer three questions before renewals: what are we paying for, where might tools or seats overlap, and what should we follow up on? The repository contains a interactive prototype with bundled sample data, not a live spend-management system.
+Built independently by Kaushik Santhosh.
+
+TrimStack is a software subscription review dashboard. It helps a team answer three questions before renewals: what are we paying for, where might tools or seats overlap, and what should we follow up on? The repository contains an interactive prototype with bundled sample data, not a live spend-management system.
 
 **Stack:** Next.js App Router, React, TypeScript, Tailwind CSS, Recharts and Zod. Gemini analysis is optional.
 
